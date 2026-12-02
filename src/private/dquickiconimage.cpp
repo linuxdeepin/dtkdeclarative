@@ -14,8 +14,19 @@
 DGUI_USE_NAMESPACE
 DQUICK_BEGIN_NAMESPACE
 
+bool DQuickIconImagePrivate::refreshDtkDevicePixelRatio()
+{
+    if (iconType == FileUrl)
+        return false;
+
+    return updateDevicePixelRatio(1.0);
+}
+
 bool DQuickIconImagePrivate::updateDevicePixelRatio(qreal targetDevicePixelRatio)
 {
+    if (iconType == FileUrl)
+        return QQuickImagePrivate::updateDevicePixelRatio(targetDevicePixelRatio);
+
 #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
     if (!qApp->testAttribute(Qt::AA_UseHighDpiPixmaps)) {
         devicePixelRatio = 1.0;
@@ -67,7 +78,7 @@ void DQuickIconImagePrivate::init()
     D_Q(DQuickIconImage);
 
     // 强制确保图标的缩放比例正确
-    updateDevicePixelRatio(1.0);
+    refreshDtkDevicePixelRatio();
 
     if (iconType == ThemeIconName) {
         QObject::connect(DGuiApplicationHelper::instance()->applicationTheme(), SIGNAL(iconThemeNameChanged(QByteArray)),
@@ -173,7 +184,7 @@ void DQuickIconImage::componentComplete()
 
     connect(this, &QQuickItem::windowChanged, this, [this](){
         D_D(DQuickIconImage);
-        if (d->updateDevicePixelRatio(1.0)) {
+        if (d->refreshDtkDevicePixelRatio()) {
             d->maybeUpdateUrl();
         }
     });
@@ -356,7 +367,7 @@ void DQuickIconImage::itemChange(ItemChange change, const ItemChangeData &value)
 
     switch (change) {
     case ItemDevicePixelRatioHasChanged: {
-        if (d->updateDevicePixelRatio(1.0)) {
+        if (d->refreshDtkDevicePixelRatio()) {
             d->maybeUpdateUrl();
         }
     }
@@ -384,7 +395,7 @@ void DQuickIconImage::pixmapChange()
     // QQuickImage中只会在设置了souceSize的前提下才会计算图片自身的缩放比例
     // 此处强制确保图标的缩放比例正确
     D_D(DQuickIconImage);
-    if (d->updateDevicePixelRatio(1.0)) {
+    if (d->refreshDtkDevicePixelRatio()) {
         d->maybeUpdateUrl();
     }
 

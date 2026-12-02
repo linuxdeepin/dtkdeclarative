@@ -1,11 +1,11 @@
-// SPDX-FileCopyrightText: 2023 UnionTech Software Technology Co., Ltd.
+// SPDX-FileCopyrightText: 2023 - 2026 UnionTech Software Technology Co., Ltd.
 //
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 #include <gtest/gtest.h>
 
 #include "test_helper.hpp"
-#include "dquickiconimage_p.h"
+#include "dquickiconimage_p_p.h"
 
 #include <QQuickItem>
 #include <QSignalSpy>
@@ -58,4 +58,24 @@ TEST(ut_DQuickIconImage, image)
 
     auto windowImange = helper.object->window()->grabWindow();
     EXPECT_EQ(windowImange.pixelColor(QPoint(50, 50)), Qt::red);
+}
+
+TEST(ut_DQuickIconImage, fileUrlIgnoresWindowDprRefresh)
+{
+    DQuickIconImage icon;
+    icon.setName(QStringLiteral("qrc:/dpr-test/from-name.png"));
+
+    const qreal decodedDpr = 2.0;
+    icon.d_func()->devicePixelRatio = decodedDpr;
+
+    EXPECT_FALSE(icon.d_func()->refreshDtkDevicePixelRatio());
+    EXPECT_DOUBLE_EQ(icon.d_func()->devicePixelRatio, decodedDpr);
+
+    // A raster file lets Qt Quick continue to its @Nx lookup.
+    EXPECT_FALSE(icon.d_func()->updateDevicePixelRatio(1.25));
+    EXPECT_DOUBLE_EQ(icon.d_func()->devicePixelRatio, decodedDpr);
+
+    icon.setName(QStringLiteral("qrc:/icon/red.svg"));
+    EXPECT_TRUE(icon.d_func()->updateDevicePixelRatio(1.0));
+    EXPECT_DOUBLE_EQ(icon.d_func()->devicePixelRatio, 1.0);
 }
