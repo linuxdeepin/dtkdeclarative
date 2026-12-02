@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2020 - 2022 UnionTech Software Technology Co., Ltd.
+// SPDX-FileCopyrightText: 2020 - 2026 UnionTech Software Technology Co., Ltd.
 //
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
@@ -28,6 +28,7 @@ public:
     DQuickIconImage::Mode getIconMode() const;
 
     qreal calculateDevicePixelRatio() const;
+    bool refreshDtkDevicePixelRatio();
     bool updateDevicePixelRatio(qreal targetDevicePixelRatio) override;
 
     void updateBase64Image();
