@@ -17,14 +17,14 @@ T.MenuItem {
     padding: DS.Style.control.padding
     spacing: DS.Style.control.spacing
     opacity: D.ColorSelector.controlState === D.DTK.DisabledState ? 0.4 : 1
-    highlighted: hovered || (subMenu && subMenu.visible)
+    highlighted: enabled && (hovered || (subMenu && subMenu.visible))
     icon {
         height: DS.Style.menu.item.iconSize.height
         width: DS.Style.menu.item.iconSize.height
     }
 
-    property D.Palette textColor: control.highlighted ? DS.Style.checkedButton.text
-                                                      : DS.Style.menu.itemText
+    property D.Palette textColor: control.enabled && control.highlighted
+                                  ? DS.Style.checkedButton.text : DS.Style.menu.itemText
     property D.Palette subMenuBackgroundColor: DS.Style.menu.subMenuOpenedBackground
 
     palette.windowText: D.ColorSelector.textColor
@@ -104,7 +104,7 @@ T.MenuItem {
         implicitHeight: DS.Style.menu.item.height
         Loader {
             anchors.fill: parent
-            active: control.highlighted
+            active: control.enabled && control.highlighted
             sourceComponent: HighlightPanel {
                 outerShadowColor: null
                 innerShadowColor: null
