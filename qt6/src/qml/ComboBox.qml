@@ -171,6 +171,7 @@ T.ComboBox {
         leftMargin: DS.Style.popup.margin
         rightMargin: DS.Style.popup.margin
         palette: control.palette
+        font: control.font
         implicitWidth: control.flat ? Math.max(contentItem.implicitWidth + leftPadding + rightPadding, control.width) : control.width
         // 60 is a temporary viewport so the list can realize one row and be measured.
         implicitHeight: (contentItem.sizedHeight > 0 ? contentItem.sizedHeight : 2 * DS.Style.arrowListView.itemHeight)
