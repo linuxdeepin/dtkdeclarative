@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [6.7.56] - 2026-12-08
+
+### Changed
+
+- Install wayland-protocols for Arch builds
+
+### Fixed
+
+- Prevent dpr override for FileUrl icons
+- Prevent disabled menu items from highlighting
+- Inherit ComboBox font in its popup
+- Reduce the open-source software dialog size
+- Adapt icon DPR handling to Qt 6.12.1
+
 ## [6.7.55] - 2026-12-01
 
 ### Fixed
