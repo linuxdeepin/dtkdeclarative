@@ -291,6 +291,22 @@ QSGNode *DQuickBehindWindowBlur::updatePaintNode(QSGNode *oldNode, QQuickItem::U
         return nullptr;
     }
 
+    // isValidBlur() refuses an item whose blurArea is still empty, and the
+    // only place that fills it in is DSGBlendNode::render(), which does not
+    // run until the item has already been added to the window's blur list.
+    // Seed the area here so the first addBlur() succeeds; the render pass
+    // still maps it precisely for rotated windows.
+    if (d->blurPath.isEmpty()) {
+        const QRectF itemRect(0, 0, width(), height());
+        const QRect area = itemRect.toRect();
+        d->blurArea.x = area.x();
+        d->blurArea.y = area.y();
+        d->blurArea.width = area.width();
+        d->blurArea.height = area.height();
+        d->blurArea.xRadius = d->radius;
+        d->blurArea.yRaduis = d->radius;
+    }
+
     auto blendNode = static_cast<DSGBlendNode *>(oldNode);
     if (!blendNode) {
         blendNode = new DSGBlendNode;
