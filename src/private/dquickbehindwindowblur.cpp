@@ -294,9 +294,11 @@ QSGNode *DQuickBehindWindowBlur::updatePaintNode(QSGNode *oldNode, QQuickItem::U
     // isValidBlur() refuses an item whose blurArea is still empty, and the
     // only place that fills it in is DSGBlendNode::render(), which does not
     // run until the item has already been added to the window's blur list.
-    // Seed the area here so the first addBlur() succeeds; the render pass
-    // still maps it precisely for rotated windows.
-    if (d->blurPath.isEmpty()) {
+    // Seed the area here so the first validity check succeeds.  Only seed
+    // when nothing has been mapped yet, and only for a path-less (plain
+    // rect) request, so a mapped area from render() is never replaced.
+    if (d->blurPath.isEmpty()
+            && (d->blurArea.width <= 0 || d->blurArea.height <= 0)) {
         const QRectF itemRect(0, 0, width(), height());
         const QRect area = itemRect.toRect();
         d->blurArea.x = area.x();
@@ -305,6 +307,11 @@ QSGNode *DQuickBehindWindowBlur::updatePaintNode(QSGNode *oldNode, QQuickItem::U
         d->blurArea.height = area.height();
         d->blurArea.xRadius = d->radius;
         d->blurArea.yRaduis = d->radius;
+        // The enable path may already have added this item to the window
+        // blur list while its area was empty, in which case that update was
+        // skipped.  Re-run it now that the area exists.
+        if (d->effectiveBlurEnabled)
+            QMetaObject::invokeMethod(this, "_q_updateBlurArea");
     }
 
     auto blendNode = static_cast<DSGBlendNode *>(oldNode);
