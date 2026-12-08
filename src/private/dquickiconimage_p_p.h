@@ -29,7 +29,11 @@ public:
 
     qreal calculateDevicePixelRatio() const;
     bool refreshDtkDevicePixelRatio();
+#if QT_VERSION >= QT_VERSION_CHECK(6, 12, 1)
+    bool updateDevicePixelRatio(qreal targetDevicePixelRatio, bool scalable) override;
+#else
     bool updateDevicePixelRatio(qreal targetDevicePixelRatio) override;
+#endif
 
     void updateBase64Image();
 

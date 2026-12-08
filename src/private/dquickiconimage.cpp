@@ -19,13 +19,26 @@ bool DQuickIconImagePrivate::refreshDtkDevicePixelRatio()
     if (iconType == FileUrl)
         return false;
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 12, 1)
+    return updateDevicePixelRatio(1.0, true);
+#else
     return updateDevicePixelRatio(1.0);
+#endif
 }
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 12, 1)
+bool DQuickIconImagePrivate::updateDevicePixelRatio(qreal targetDevicePixelRatio, bool scalable)
+#else
 bool DQuickIconImagePrivate::updateDevicePixelRatio(qreal targetDevicePixelRatio)
+#endif
 {
-    if (iconType == FileUrl)
+    if (iconType == FileUrl) {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 12, 1)
+        return QQuickImagePrivate::updateDevicePixelRatio(targetDevicePixelRatio, scalable);
+#else
         return QQuickImagePrivate::updateDevicePixelRatio(targetDevicePixelRatio);
+#endif
+    }
 
 #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
     if (!qApp->testAttribute(Qt::AA_UseHighDpiPixmaps)) {
