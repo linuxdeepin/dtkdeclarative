@@ -39,7 +39,7 @@ jobs:
             libqt5xdg \
             icu uchardet dbus spdlog gsettings-qt \
             dtkcommon dtklog \
-            treeland-protocols dtkcore dtkgui
+            treeland-protocols wayland-protocols dtkcore dtkgui
 
       - name: Install dtkdeclarative Qt6 system dependencies
         if: matrix.qt_version == 6
@@ -54,7 +54,7 @@ jobs:
             icu uchardet dbus spdlog gsettings-qt \
             vulkan-headers \
             dtkcommon dtk6log \
-            treeland-protocols dtk6core dtk6gui
+            treeland-protocols wayland-protocols dtk6core dtk6gui
 
       - uses: actions/checkout@v4
         with:
