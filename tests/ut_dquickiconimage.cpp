@@ -72,10 +72,18 @@ TEST(ut_DQuickIconImage, fileUrlIgnoresWindowDprRefresh)
     EXPECT_DOUBLE_EQ(icon.d_func()->devicePixelRatio, decodedDpr);
 
     // A raster file lets Qt Quick continue to its @Nx lookup.
+#if QT_VERSION >= QT_VERSION_CHECK(6, 12, 1)
+    EXPECT_FALSE(icon.d_func()->updateDevicePixelRatio(1.25, false));
+#else
     EXPECT_FALSE(icon.d_func()->updateDevicePixelRatio(1.25));
+#endif
     EXPECT_DOUBLE_EQ(icon.d_func()->devicePixelRatio, decodedDpr);
 
     icon.setName(QStringLiteral("qrc:/icon/red.svg"));
+#if QT_VERSION >= QT_VERSION_CHECK(6, 12, 1)
+    EXPECT_TRUE(icon.d_func()->updateDevicePixelRatio(1.0, true));
+#else
     EXPECT_TRUE(icon.d_func()->updateDevicePixelRatio(1.0));
+#endif
     EXPECT_DOUBLE_EQ(icon.d_func()->devicePixelRatio, 1.0);
 }
