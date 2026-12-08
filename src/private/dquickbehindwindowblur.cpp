@@ -299,8 +299,12 @@ QSGNode *DQuickBehindWindowBlur::updatePaintNode(QSGNode *oldNode, QQuickItem::U
     // rect) request, so a mapped area from render() is never replaced.
     if (d->blurPath.isEmpty()
             && (d->blurArea.width <= 0 || d->blurArea.height <= 0)) {
+        // DSGBlendNode::render() maps the item bounds with the render
+        // matrix, which is the item-to-scene transform.  Use the same
+        // mapping here so the seeded area is in scene coordinates even
+        // when the item is not at the window origin.
         const QRectF itemRect(0, 0, width(), height());
-        const QRect area = itemRect.toRect();
+        const QRect area = mapRectToScene(itemRect).toRect();
         d->blurArea.x = area.x();
         d->blurArea.y = area.y();
         d->blurArea.width = area.width();
