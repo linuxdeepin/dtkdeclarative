@@ -11,8 +11,8 @@ import org.deepin.dtk.style 1.0 as DS
 
 DialogWindow {
     id: control
-    width: 800
-    height: 900
+    width: 640
+    height: 440
     title: qsTr("open-source software")
 
     property D.LicenseInfoProvider licenseProvider
