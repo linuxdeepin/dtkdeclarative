@@ -435,7 +435,7 @@ DDciIconPalette DQMLGlobalObject::makeIconPalette(const QPalette &palette)
     return iconPalette;
 }
 #else
-DDciIconPalette DQMLGlobalObject::makeIconPalette(const QQuickPalette *palette)
+DDciIconPalette DQMLGlobalObject::makeIconPalette(QQuickPalette *palette)
 {
     DDciIconPalette iconPalette;
     iconPalette.setForeground(palette->windowText());
