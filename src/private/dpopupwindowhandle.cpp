@@ -352,16 +352,27 @@ void DPopupWindowHandle::requestPopupFocus()
 
     m_restoreFocusItem = m_parentWindow ? m_parentWindow->activeFocusItem() : nullptr;
 
-    QMetaObject::invokeMethod(this, [this] {
-        if (!isEnabled() || !m_popup->property("focus").toBool() || !m_popupWin || !m_popupWin->isVisible())
+    QMetaObject::invokeMethod(this, [this, popupWindow = m_popupWin] {
+        if (!isEnabled() || !m_popup->property("focus").toBool() || !m_popupWin
+                || m_popupWin != popupWindow || !m_popupWin->isVisible())
             return;
 
         QPointer<QQuickItem> item = popupItem();
         if (!item || item->window() != m_popupWin)
             return;
 
+        if (!DGuiApplicationHelper::testAttribute(DGuiApplicationHelper::IsDXcbPlatform)) {
+            m_popupFocusRequested = true;
+            m_popupWin->requestActivate();
+            return;
+        }
+
+        if (!m_parentWindow || QGuiApplication::focusWindow() != m_parentWindow)
+            return;
+
         m_popupFocusRequested = true;
-        m_popupWin->requestActivate();
+        // Keep native focus on the parent while input methods target the popup through Qt.
+        QWindowSystemInterface::handleFocusWindowChanged(m_popupWin, Qt::PopupFocusReason);
     }, Qt::QueuedConnection);
 }
 
@@ -377,7 +388,9 @@ void DPopupWindowHandle::restoreParentFocus()
         return;
     }
 
-    m_parentWindow->requestActivate();
+    if (!DGuiApplicationHelper::testAttribute(DGuiApplicationHelper::IsDXcbPlatform))
+        m_parentWindow->requestActivate();
+
     if (QGuiApplication::focusWindow() == m_popupWin)
         QWindowSystemInterface::handleFocusWindowChanged(m_parentWindow, Qt::PopupFocusReason);
 
