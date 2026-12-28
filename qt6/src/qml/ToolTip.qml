@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2022 UnionTech Software Technology Co., Ltd.
+// SPDX-FileCopyrightText: 2022-2026 UnionTech Software Technology Co., Ltd.
 //
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
@@ -21,7 +21,7 @@ T.ToolTip {
     leftPadding: DS.Style.toolTip.horizontalPadding
     rightPadding: leftPadding
     closePolicy: T.Popup.CloseOnEscape | T.Popup.CloseOnPressOutsideParent | T.Popup.CloseOnReleaseOutsideParent
-    palette: D.DTK.palette
+    palette: parent && parent.Window.window ? parent.Window.window.palette : D.DTK.palette
 
     contentItem: Text {
         horizontalAlignment: Text.AlignLeft
