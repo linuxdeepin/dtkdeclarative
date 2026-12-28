@@ -11,7 +11,7 @@ import org.deepin.dtk.style 1.0 as DS
 T.Popup {
     id: control
 
-    palette: D.DTK.palette
+    palette: parent && parent.Window.window ? parent.Window.window.palette : D.DTK.palette
     focus: popupType === Popup.Window
     D.PopupHandle.enabled: popupType === Popup.Window
 
