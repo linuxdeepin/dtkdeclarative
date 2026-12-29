@@ -8,6 +8,9 @@
 #include <DGuiApplicationHelper>
 #include <DPlatformTheme>
 
+#include <QDateTime>
+#include <QFileInfo>
+#include <QGlobalStatic>
 #include <QUrlQuery>
 #include <QQuickWindow>
 #include <QPoint>
@@ -31,6 +34,42 @@ static QString findDciIconPath(const QString &iconName, const QString &themeName
         iconPath = DIconTheme::findDciIconFile(iconName, themeName);
     }
     return iconPath;
+}
+
+// Quick items share parsed data on the GUI thread, never playback state.
+struct SharedDciIcon
+{
+    explicit SharedDciIcon(const QFileInfo &file)
+        : path(file.filePath()), modified(file.lastModified()), size(file.size()), icon(path)
+    {
+    }
+
+    QString path;
+    QDateTime modified;
+    qint64 size;
+    DDciIcon icon;
+};
+
+using DciIconCache = QHash<QString, QWeakPointer<SharedDciIcon>>;
+Q_GLOBAL_STATIC(DciIconCache, dciIconCache)
+
+static QSharedPointer<SharedDciIcon> loadDciIcon(const QString &path)
+{
+    const QFileInfo file(path);
+    auto shared = dciIconCache->value(path).toStrongRef();
+    if (shared && shared->modified == file.lastModified() && shared->size == file.size())
+        return shared;
+
+    shared.reset(new SharedDciIcon(file), [](SharedDciIcon *data) {
+        // A replacement for the same path may already be in use.
+        if (dciIconCache.exists() && dciIconCache->value(data->path).isNull())
+            dciIconCache->remove(data->path);
+        delete data;
+    });
+    if (shared->icon.isNull())
+        return {};
+    dciIconCache->insert(path, shared);
+    return shared;
 }
 
 static DDciIcon::Mode controlState2DciMode(int state)
@@ -97,7 +136,7 @@ void DQuickDciIconImageItemPrivate::maybeUpdateUrl()
     if (iconPath.isEmpty())
         return DQuickIconImagePrivate::maybeUpdateUrl();
 
-    updatePlayer();
+    updatePlayer(iconPath);
 
     if (player)
         player->setMode(controlState2DciMode(parentPriv->mode));
@@ -110,7 +149,7 @@ void DQuickDciIconImageItemPrivate::play(int mode)
         return;
     }
 
-    updatePlayer();
+    updatePlayer(findDciIconPath(parentPriv->imageItem->name(), appIconThemeName()));
 
     if (player)
         player->play(controlState2DciMode(mode));
@@ -144,8 +183,19 @@ void DQuickDciIconImageItemPrivate::updatePlayerIconSize()
     player->setIconSize(boundingSize);
 }
 
-void DQuickDciIconImageItemPrivate::updatePlayer()
+void DQuickDciIconImageItemPrivate::updatePlayer(const QString &iconPath)
 {
+    if (iconPath.isEmpty())
+        return;
+
+    const bool iconChanged = !sharedIcon || sharedIcon->path != iconPath;
+    if (iconChanged) {
+        auto icon = loadDciIcon(iconPath);
+        if (!icon)
+            return;
+        sharedIcon = icon;
+    }
+
     if (!player) {
         Q_Q(DQuickIconImage);
         player = new DDciIconPlayer(parentPriv->imageItem);
@@ -161,16 +211,8 @@ void DQuickDciIconImageItemPrivate::updatePlayer()
         updatePlayerIconSize();
     }
 
-    QString iconPath = findDciIconPath(parentPriv->imageItem->name(), appIconThemeName());
-
-    // 防止频繁构造 dciicon
-    if (iconPathCache != iconPath) {
-        DDciIcon dciIcon(iconPath);
-        if (!dciIcon.isNull()) {
-            player->setIcon(dciIcon);
-            iconPathCache =  iconPath;
-        }
-    }
+    if (iconChanged)
+        player->setIcon(sharedIcon->icon);
 
     player->setTheme(dciTheme(parentPriv->theme));
 

@@ -5,9 +5,10 @@
 #include <gtest/gtest.h>
 
 #include "test_helper.hpp"
-#include "dquickdciiconimage_p.h"
+#include "dquickdciiconimage_p_p.h"
 
 #include <QQuickItem>
+#include <QTemporaryDir>
 
 DQUICK_USE_NAMESPACE
 
@@ -34,4 +35,40 @@ TEST(ut_DQuickDciIconImage, image)
 
     auto windowImange = helper.object->window()->grabWindow();
     EXPECT_EQ(windowImange.pixelColor(QPoint(50, 50)), QColor(16, 131, 245)); // NOTICE: color ?
+}
+
+TEST(ut_DQuickDciIconImage, shareParsedIconWhileInUse)
+{
+    QTemporaryDir dir;
+    const auto path = dir.filePath("icon.dci");
+    ASSERT_TRUE(QFile::copy(":/dsg/built-in-icons/switch_button.dci", path));
+
+    DQuickDciIconImage first;
+    DQuickDciIconImage second;
+    auto item = [](DQuickDciIconImage &image) {
+        return static_cast<DQuickDciIconImageItemPrivate *>(image.imageItem()->d_func());
+    };
+    auto a = item(first);
+    auto b = item(second);
+    a->updatePlayer(path);
+    b->updatePlayer(path);
+    ASSERT_TRUE(a->sharedIcon);
+    EXPECT_EQ(a->sharedIcon, b->sharedIcon);
+    EXPECT_NE(a->player, b->player);
+    auto original = a->sharedIcon.toWeakRef();
+
+    ASSERT_TRUE(QFile::remove(path));
+    ASSERT_TRUE(QFile::copy(":/dsg/built-in-icons/switch_on.dci", path));
+    DQuickDciIconImage replacement;
+    auto c = item(replacement);
+    c->updatePlayer(path);
+    ASSERT_TRUE(c->sharedIcon);
+    EXPECT_NE(a->sharedIcon, c->sharedIcon);
+
+    a->updatePlayer(":/dsg/built-in-icons/switch_on.dci");
+    EXPECT_FALSE(original.isNull());
+    b->updatePlayer(":/dsg/built-in-icons/switch_on.dci");
+    EXPECT_TRUE(original.isNull());
+    a->updatePlayer(path);
+    EXPECT_EQ(a->sharedIcon, c->sharedIcon);
 }
