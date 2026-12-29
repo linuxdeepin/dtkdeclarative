@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [6.7.58] - 2026-12-29
+
+### Changed
+
+- I18n: [dtkdeclarative] Updates for project Deepin Tool Kit (#751)
+- Translate dtkdeclarative.ts in sv
+
+### Fixed
+
+- Make HighlightPanel derive from Control
+- Use the host window palette
+
 ## [6.7.57] - 2026-12-15
 
 ### Fixed
