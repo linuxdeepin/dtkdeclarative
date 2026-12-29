@@ -16,7 +16,7 @@
 #include <QTimer>
 
 DQUICK_BEGIN_NAMESPACE
-class DQuickDciIconImageItemPrivate;
+struct SharedDciIcon;
 class DQuickDciIconImageItemPrivate : public DQuickIconImagePrivate
 {
     Q_DECLARE_PUBLIC(DQuickIconImage)
@@ -30,12 +30,12 @@ public:
     void play(int mode);
     QUrlQuery getUrlQuery();
 
-    void updatePlayer();
+    void updatePlayer(const QString &iconPath);
     void updatePlayerIconSize();
 private:
     DQuickDciIconImagePrivate *parentPriv;
     DDciIconPlayer *player = nullptr;
-    QString iconPathCache;
+    QSharedPointer<SharedDciIcon> sharedIcon;
 };
 
 class DQuickDciIconImagePrivate : public DCORE_NAMESPACE::DObjectPrivate
